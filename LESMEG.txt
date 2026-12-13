@@ -1,0 +1,13 @@
+Toppform, app-utgave 0.6
+
+Dette er hele appen. Innholdet i mappen skal ligge samlet på en nettadresse med https.
+
+index.html              appen
+manifest.webmanifest    navn og oppsett for Hjem-skjermen
+icon-*.png              appikonet
+sw.js                   gjør at appen virker uten nett
+version.json            brukes til å oppdage ny versjon
+
+Ny versjon: bytt ut alle filene med innholdet i den nye mappen. Telefonene henter den neste gang appen åpnes med nett.
+Appen lagrer ingen opplysninger på nettadressen. Det som registreres, ligger på telefonene.
+Er automatisk deling slått på, ligger det i tillegg kryptert i databasen dere selv har opprettet.
