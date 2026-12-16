@@ -1,4 +1,4 @@
-Toppform, app-utgave 0.6
+Toppform, app-utgave 0.7
 
 Dette er hele appen. Innholdet i mappen skal ligge samlet på en nettadresse med https.
 

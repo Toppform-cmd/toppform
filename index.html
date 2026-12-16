@@ -18,8 +18,34 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <meta name="format-detection" content="telephone=no">
-<script>window.TF_APP=1;window.TF_BUILD='75cb1ced39';(function(){var d=document.documentElement,s=false;try{s=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches}catch(e){}d.classList.add('app');if(s)d.classList.add('sa')})();</script>
-<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<script>window.TF_APP=1;window.TF_BUILD='392e148214';(function(){var d=document.documentElement,s=false;try{s=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches}catch(e){}d.classList.add('app');if(s)d.classList.add('sa');
+/* Skrifttypene hentes uten å holde igjen siden. Svarer ikke Google Fonts, vises appen med reserveskrift. */
+try{var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;700;800&display=swap';l.media='print';l.onload=function(){l.media='all'};document.head.appendChild(l);setTimeout(function(){if(l.media!=='all'&&l.parentNode)l.parentNode.removeChild(l)},6000)}catch(e){}})();</script>
+<script>/* Starter ikke appen innen åtte sekunder, eller stopper den med en feil før den har startet, vises en melding med feilteksten og to knapper. */
+(function(){var E=window.TF_ERRS=[],t=0,LK='toppform.logg';
+/* Oppstartslogg: hver oppstart, feil og nødmelding noteres på telefonen (de siste 40), og vises under Meg → Om appen → Feillogg. */
+function lg(k,m){try{var a=JSON.parse(localStorage.getItem(LK)||'[]');if(!Array.isArray(a))a=[];a.push({t:Date.now(),k:k,m:String(m==null?'':m).slice(0,200)});while(a.length>40)a.shift();localStorage.setItem(LK,JSON.stringify(a))}catch(e){}}
+window.TF_LOG=lg;
+try{var f=JSON.parse(localStorage.getItem(LK)||'[]'),i=Array.isArray(f)?f.length-1:-1;while(i>=0&&f[i].k!=='start'&&f[i].k!=='klar')i--;if(i>=0&&f[i].k==='start')lg('avbrutt','Forrige oppstart ble ikke fullført')}catch(e){}
+lg('start',(document.documentElement.classList.contains('sa')?'Hjem-skjerm':'nettleser')+', '+(navigator.onLine?'på nett':'uten nett')+', '+(navigator.serviceWorker&&navigator.serviceWorker.controller?'fra lager':'uten lager')+', bygg '+window.TF_BUILD);
+function add(m){if(E.length<8)E.push(String(m).slice(0,240));lg('feil',m)}
+function later(ms){clearTimeout(t);t=setTimeout(show,ms)}
+addEventListener('error',function(e){var x=e&&e.target;if(x&&x!==window&&(x.src||x.href)){var u=String(x.src||x.href);if(E.length<8)E.push('Kunne ikke hente '+u.slice(0,200));lg('nett','Kunne ikke hente '+(/fonts\.g/.test(u)?'skrifttypene':u.slice(0,120)));return}add((e&&e.message||'Ukjent feil')+(e&&e.lineno?' (linje '+e.lineno+')':''));later(1500)},true);
+addEventListener('unhandledrejection',function(e){var r=e&&e.reason,m=String(r&&r.message||r);if((r&&r.name==='AbortError')||/abort|failed to fetch|load failed|networkerror/i.test(m))return;add('Stoppet: '+m)});
+function esc(v){return String(v).replace(/[&<>]/g,function(c){return c=='&'?'&amp;':c=='<'?'&lt;':'&gt;'})}
+var B='display:inline-block;margin:0 8px 8px 0;padding:12px 16px;border:0;border-radius:12px;font:700 16px system-ui,-apple-system,sans-serif;';
+function show(){if(window.TF_OK||document.getElementById('tf-sos'))return;if(document.hidden)return later(1500);lg('nød','Nødmeldingen ble vist');
+var d=document.createElement('div');d.id='tf-sos';d.setAttribute('role','alert');
+d.setAttribute('style','position:fixed;top:0;right:0;bottom:0;left:0;z-index:99;overflow:auto;background:#fff;color:#102040;font:16px/1.45 system-ui,-apple-system,sans-serif;padding:48px 20px 32px');
+d.innerHTML='<h2 style="margin:0 0 8px;font:700 22px/1.2 system-ui,-apple-system,sans-serif;letter-spacing:0;text-transform:none;color:#102040">Toppform startet ikke</h2><p>Trykk Prøv igjen først. Hjelper ikke det, trykk Nullstill og prøv igjen. Registreringene på telefonen beholdes.</p><p><button id="tf-sos-1" style="'+B+'background:#d61f69;color:#fff">Prøv igjen</button><button id="tf-sos-2" style="'+B+'background:#eef2f7;color:#102040">Nullstill og prøv igjen</button></p><p style="margin-top:16px">Ta skjermbilde av teksten under hvis feilen fortsetter:</p><pre style="white-space:pre-wrap;font:12px/1.4 ui-monospace,Menlo,monospace;background:#eef2f7;padding:10px;border-radius:8px">'+esc((E.length?E.join('\n'):'Ingen feilmelding')+'\nBygg '+window.TF_BUILD+'\n'+navigator.userAgent)+'</pre>';
+(document.body||document.documentElement).appendChild(d);
+document.getElementById('tf-sos-1').onclick=function(){location.replace(location.pathname+'?oppdater='+Date.now()+location.hash)};
+document.getElementById('tf-sos-2').onclick=reset}
+function reset(){var p=[],done=0,go=function(){if(done)return;done=1;location.replace(location.pathname+'?ny='+Date.now()+location.hash)};
+try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}))}catch(e){}
+try{if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.delete(n)}))}))}catch(e){}
+Promise.all(p).then(go,go);setTimeout(go,3000)}
+window.TF_SOS=show;later(8000)})();</script>
 <style>
 :root{/* Toppform. Bærende motiv: løypeprofilen, der hylla midt i bakken er dagsbehovet og toppen er 150 % av det.
 Farger som en skidag i påskefjellet: snøhvite flater under klar himmel, marineblå skrift, bringebærrød som handlingsfarge
@@ -27,9 +53,9 @@ og på flagget, og anorakkfarger for de fem kategoriene. Kveldssjekken har blåt
 --disp:"Sofia Sans Extra Condensed","Arial Narrow","Roboto Condensed",sans-serif;--body:"Sofia Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
 --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
 /*FARGER*/
-:root{--bg:#eef6fe;--sky:#c7e7ff;--surface:#ffffff;--ink:#0c2340;--ink2:#47607d;--line:#dce8f4;--base:#7f97b2;--track:#e2edf8;--peak:#d3e3f3;--accent:#de1270;--onacc:#ffffff;--accink:#c90d63;--flame:#f4511e;--gold:#f6b60a;--goldink:#3a2a00;--good:#1faa52;--flag:#ea1a7f;--night1:#0f2468;--night2:#2c53d6;--zen:#1f63c9;--note:#fff1bf;--warn:#ffe0d4;--c1:#2a8cff;--c2:#fb8f11;--c3:#17d2a7;--c4:#6417f0;--c5:#ea1a7f;--t1:#ddedff;--t2:#feedd9;--t3:#daf8f1;--t4:#e6dafd;--t5:#fcdaeb;--goldt:#fce9b6;--goodt:#d7f0e0;--flamet:#ffebdd;--strk:#ffffff}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#071320;--sky:#123a66;--surface:#101f31;--ink:#eaf3fc;--ink2:#9fb5cc;--line:#1e3148;--base:#5f7a97;--track:#1b2e44;--peak:#25415f;--accent:#ff5aa5;--onacc:#2b0517;--accink:#ff7ab6;--flame:#ff7a45;--gold:#ffc83d;--goldink:#2e2000;--good:#3ccf6e;--flag:#ff5aa5;--night1:#12297a;--night2:#2f57dc;--zen:#0a1d33;--note:#16304c;--warn:#3a2019;--c1:#116ffc;--c2:#fa680e;--c3:#12b77e;--c4:#9986fd;--c5:#d70d89;--t1:#103466;--t2:#4d3228;--t3:#114745;--t4:#343a66;--t5:#441a48;--goldt:#494834;--goodt:#1b4940;--flamet:#101f31;--strk:#1b2e44}}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#071320;--sky:#123a66;--surface:#101f31;--ink:#eaf3fc;--ink2:#9fb5cc;--line:#1e3148;--base:#5f7a97;--track:#1b2e44;--peak:#25415f;--accent:#ff5aa5;--onacc:#2b0517;--accink:#ff7ab6;--flame:#ff7a45;--gold:#ffc83d;--goldink:#2e2000;--good:#3ccf6e;--flag:#ff5aa5;--night1:#12297a;--night2:#2f57dc;--zen:#0a1d33;--note:#16304c;--warn:#3a2019;--c1:#116ffc;--c2:#fa680e;--c3:#12b77e;--c4:#9986fd;--c5:#d70d89;--t1:#103466;--t2:#4d3228;--t3:#114745;--t4:#343a66;--t5:#441a48;--goldt:#494834;--goodt:#1b4940;--flamet:#101f31;--strk:#1b2e44}
+:root{--bg:#eef6fe;--sky:#c7e7ff;--surface:#ffffff;--ink:#0c2340;--ink2:#47607d;--line:#dce8f4;--base:#7f97b2;--track:#e2edf8;--peak:#d3e3f3;--accent:#de1270;--onacc:#ffffff;--accink:#c90d63;--flame:#f4511e;--gold:#f6b60a;--goldink:#3a2a00;--good:#1faa52;--flag:#ea1a7f;--night1:#0f2468;--night2:#2c53d6;--zen:#1f63c9;--note:#fff1bf;--warn:#ffe0d4;--c1:#2a8cff;--c2:#fb8f11;--c3:#17d2a7;--c4:#6417f0;--c5:#ea1a7f;--c6:#6c86ad;--t1:#ddedff;--t2:#feedd9;--t3:#daf8f1;--t4:#e6dafd;--t5:#fcdaeb;--t6:#e7ecf2;--goldt:#fce9b6;--goodt:#d7f0e0;--flamet:#ffebdd;--strk:#ffffff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#071320;--sky:#123a66;--surface:#101f31;--ink:#eaf3fc;--ink2:#9fb5cc;--line:#1e3148;--base:#5f7a97;--track:#1b2e44;--peak:#25415f;--accent:#ff5aa5;--onacc:#2b0517;--accink:#ff7ab6;--flame:#ff7a45;--gold:#ffc83d;--goldink:#2e2000;--good:#3ccf6e;--flag:#ff5aa5;--night1:#12297a;--night2:#2f57dc;--zen:#0a1d33;--note:#16304c;--warn:#3a2019;--c1:#116ffc;--c2:#fa680e;--c3:#12b77e;--c4:#9986fd;--c5:#d70d89;--c6:#8aa3c8;--t1:#103466;--t2:#4d3228;--t3:#114745;--t4:#343a66;--t5:#441a48;--t6:#304158;--goldt:#494834;--goodt:#1b4940;--flamet:#101f31;--strk:#1b2e44}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#071320;--sky:#123a66;--surface:#101f31;--ink:#eaf3fc;--ink2:#9fb5cc;--line:#1e3148;--base:#5f7a97;--track:#1b2e44;--peak:#25415f;--accent:#ff5aa5;--onacc:#2b0517;--accink:#ff7ab6;--flame:#ff7a45;--gold:#ffc83d;--goldink:#2e2000;--good:#3ccf6e;--flag:#ff5aa5;--night1:#12297a;--night2:#2f57dc;--zen:#0a1d33;--note:#16304c;--warn:#3a2019;--c1:#116ffc;--c2:#fa680e;--c3:#12b77e;--c4:#9986fd;--c5:#d70d89;--c6:#8aa3c8;--t1:#103466;--t2:#4d3228;--t3:#114745;--t4:#343a66;--t5:#441a48;--t6:#304158;--goldt:#494834;--goodt:#1b4940;--flamet:#101f31;--strk:#1b2e44}
 /*FARGER SLUTT*/
 *{box-sizing:border-box}html,body{height:100%}
 body{margin:0;background:linear-gradient(180deg,var(--sky) 0,var(--bg) 320px) no-repeat var(--bg);color:var(--ink);font:400 16px/1.45 var(--body);-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
@@ -42,6 +68,7 @@ p{margin:8px 0}.sub{color:var(--ink2);font-size:14px}.ctr{text-align:center;marg
 </style>
 </head>
 <body>
+<noscript><p style="padding:24px;font:17px system-ui,sans-serif">Toppform trenger JavaScript. Slå det på under Innstillinger → Apper → Safari → Avansert → JavaScript.</p></noscript>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-peak" viewBox="0 0 24 24"><path d="M2.5 19.5 9.5 8l3.5 5.2 2-3 6.5 9.3z"/></symbol>
 <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
@@ -109,7 +136,7 @@ svg.chart{display:block;width:100%;height:auto}
 .list{background:var(--surface);border-radius:14px;margin-top:8px;overflow:hidden}
 .li{display:flex;align-items:center;gap:12px;width:100%;padding:10px 14px;border:0;border-top:1px solid var(--line);background:none;text-align:left}.li:first-child{border-top:0}
 .em{flex:none;width:38px;height:38px;border-radius:10px;background:var(--track);display:grid;place-items:center;font-size:20px}
-.em.c1{background:var(--t1)}.em.c2{background:var(--t2)}.em.c3{background:var(--t3)}.em.c4{background:var(--t4)}.em.c5{background:var(--t5)}.em.gl{background:var(--goldt)}.em.gd{background:var(--goodt)}
+.em.c1{background:var(--t1)}.em.c2{background:var(--t2)}.em.c3{background:var(--t3)}.em.c4{background:var(--t4)}.em.c5{background:var(--t5)}.em.c6{background:var(--t6)}.em.gl{background:var(--goldt)}.em.gd{background:var(--goodt)}
 .li .t{flex:1;min-width:0}.li .t b{display:block;font-weight:600}.li .t span{display:block;color:var(--ink2);font-size:13.5px}
 .li .p{font:700 24px/1 var(--disp);white-space:nowrap}.li .p small{font:500 12px var(--body);color:var(--ink2);margin-left:3px}
 .meter{display:block;height:8px;border-radius:4px;background:var(--track);overflow:hidden}
@@ -120,7 +147,7 @@ svg.chart{display:block;width:100%;height:auto}
 .seg button{flex:1;min-height:38px;border:0;border-radius:8px;background:none;font-weight:600;font-size:14px;line-height:1.15;color:var(--ink2);padding:2px 6px}
 .seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.14)}
 .kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-.kpi{background:var(--surface);border-radius:14px;padding:12px 14px}.kpis.in .kpi{background:var(--track)}
+.kpi{background:var(--surface);border-radius:14px;padding:12px 14px}.kpi .kx{display:block;font-size:12.5px;color:var(--ink2);margin-top:2px}.kpis.in .kpi{background:var(--track)}
 .kpi span{display:block;font-size:13px;color:var(--ink2)}.kpi b{display:inline-block;font:800 36px/1 var(--disp);margin:4px 4px 0 0}.kpi small{color:var(--ink2);font-size:13px}
 .sc7{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px}
 .sc7 div{text-align:center;padding:6px 0 5px;border-radius:8px;background:var(--track)}.sc7 b{display:block;font:700 19px/1 var(--disp)}.sc7 span{font-size:10.5px;color:var(--ink2)}.sc7 .b2{background:var(--goodt)}.sc7 .b3{background:var(--gold)}.sc7 .b3 b,.sc7 .b3 span{color:var(--goldink)}
@@ -268,8 +295,9 @@ svg.chart{display:block;width:100%;height:auto}
      Appen deles med «alle med lenken». Siden skal derfor ikke inneholde navn eller andre personopplysninger.
    Kontroll før publisering: selfTest() skal gi bare ok, og hovedflytene (registrering, skritt, kveldssjekk, vekt, premie, ønske) prøves i nettleser,
      både i lokal modus og mot en etterlignet database. */
-const VER = '0.6', VER_DATE = '2026-12-13';
+const VER = '0.7', VER_DATE = '2026-12-16';
 const NYTT = [
+  { v: '0.7', d: '2026-12-16', t: ['Skritt fra Helse: en snarvei på telefonen sender dagens skritt til appen flere ganger om dagen', 'Bedre vektoppfølging: trend over sju dager, endring over tid, valgfri målvekt og vekt sammen med dagsscoren', 'Lesing er ny aktivitet i kategorien Ro og hvile, og minst 20 minutter ro gir poeng i vanedelen av dagsscoren', 'Appen åpner fra lageret på telefonen med en gang og blir ikke stående hvit ved treg forbindelse', 'Starter ikke appen, vises en melding med Prøv igjen og Nullstill og prøv igjen', 'Feillogg under Meg → Om appen'] },
   { v: '0.6', d: '2026-12-13', t: ['Automatisk deling i appen på iPhone: dere ser hverandres registreringer uten å sende koder', 'Registreringene krypteres på telefonen før de sendes, og nøkkelen ligger bare i koblingskoden', 'Koblingskoden sendes én gang, og etter det oppdateres alt når appen brukes', 'Koder for hånd virker som før, også uten automatisk deling'] },
   { v: '0.5', d: '2026-12-13', t: ['Toppform kan installeres som app på iPhone', 'Appen på Hjem-skjermen virker uten nett og lagrer registreringene på telefonen', 'I appen sendes koden med delingsarket og limes inn med ett trykk', 'Administratorkode avgjør hvem som styrer felles premier og aktiviteter når ingen bruker Claude-konto', 'Sikkerhetskopien kan flyttes fra Claude-utgaven til appen'] },
   { v: '0.4', d: '2026-12-13', t: ['Mye friskere farger', 'Klar himmel, snøhvite flater og bringebærrødt på knapper og flagg', 'Nye kategorifarger som er lettere å skille fra hverandre, også for fargesvake', 'Kveldssjekken har fått eget kveldskort', 'Merker, milepæler og dagsscore har fått farge etter hva de gjelder'] },
@@ -288,9 +316,13 @@ const SHARE_DAYS = 14;           // så mange dager følger med i koden som dele
 const SYNC_DAYS = 35;            // så mange dager følger med ved automatisk deling
 const CAT = {
   hverdag: { n: 'Hverdag', c: 'c1' }, kondis: { n: 'Kondisjon', c: 'c2' }, styrke: { n: 'Styrke', c: 'c3' },
-  myk: { n: 'Bevegelighet', c: 'c4' }, fritid: { n: 'Sport og fritid', c: 'c5' }
+  myk: { n: 'Bevegelighet', c: 'c4' }, fritid: { n: 'Sport og fritid', c: 'c5' }, ro: { n: 'Ro og hvile', c: 'c6' }
 };
-const CATS = ['hverdag', 'kondis', 'styrke', 'myk', 'fritid'];
+const CATS = ['hverdag', 'kondis', 'styrke', 'myk', 'fritid']; // kategoriene som gir aktivitetspoeng
+const ACT_CATS = CATS.concat('ro');                              // alle kategorier, også Ro og hvile, som ikke gir aktivitetspoeng
+/* Ro og hvile gir ikke aktivitetspoeng. Minutter med ro gir i stedet poeng i vanedelen av dagsscoren, når kveldssjekken er tatt. */
+const RO_FULL = 20, RO_HALF = 10, RO_MAX = 4;
+const roPts = min => min >= RO_FULL ? RO_MAX : min >= RO_HALF ? RO_MAX / 2 : 0;
 const L3 = ['Rolig', 'Moderat', 'Hard'];
 
 /* MET-verdier bygger på 2024 Adult Compendium of Physical Activities. */
@@ -318,20 +350,21 @@ const BASE = [
   { id: 'sex', n: 'Sex', e: '❤️', cat: 'fritid', unit: 'min', met: [1.8, 3.0, 5.8], lv: ['Rolig', 'Moderat', 'Aktiv'], def: 20 },
   { id: 'dans', n: 'Dans', e: '💃', cat: 'fritid', unit: 'min', met: [3.0, 5.5, 8.0], lv: ['Rolig', 'Livlig', 'Hard'], spm: [60, 90, 110], def: 30 },
   { id: 'padel', n: 'Padel / tennis', e: '🎾', cat: 'fritid', unit: 'min', met: [4.5, 6.0, 8.0], lv: L3, spm: [70, 80, 90], def: 60 },
+  { id: 'lesing', n: 'Lesing', e: '📖', cat: 'ro', unit: 'min', met: [1.3], lv: ['Lesing'], def: 30, hint: 'Rolig lesing. Gir ikke aktivitetspoeng, men minst 20 minutter gir poeng for ro i dagsscoren.' },
   { id: 'golf', n: 'Golf', e: '⛳', cat: 'fritid', unit: 'min', met: [3.5, 4.5], lv: ['Med bil', 'Går runden'], spm: [15, 50], def: 240 }
 ];
 
-/* Kveldssjekk: g = gruppe (kost maks 30, vaner maks 20, info teller ikke). Svar lagres som indeks. */
+/* Kveldssjekk: g = gruppe (kost maks 30, vaner maks 16 fra spørsmålene og 4 for ro, info teller ikke). Svar lagres som indeks. */
 const CHECK = [
-  { id: 'sit', g: 'vaner', q: 'Hvordan var stillesittingen i dag?', h: 'Rådet er å bryte opp lange økter i ro.', o: [['Reiste meg og beveget meg jevnlig', 6], ['Noen pauser', 3], ['Lange økter i ro', 0]] },
+  { id: 'sit', g: 'vaner', q: 'Hvordan var stillesittingen i dag?', h: 'Rådet er å bryte opp lange økter i ro. Lesing og annen hvile du har registrert, teller ikke som stillesitting her.', o: [['Reiste meg og beveget meg jevnlig', 5], ['Noen pauser', 3], ['Lange økter i ro', 0]] },
   { id: 'fg', g: 'kost', q: 'Hvor mange porsjoner frukt, bær og grønnsaker?', h: 'En porsjon er ca. 100 g, omtrent en håndfull. Rådet er minst fem, gjerne åtte.', o: [['0–1', 0], ['2–4', 3], ['5–7', 7], ['8 eller flere', 8]] },
   { id: 'korn', g: 'kost', q: 'Grovt brød, havregryn eller annet fullkorn?', o: [['I flere måltider', 4], ['I ett måltid', 2], ['Nei', 0]] },
   { id: 'midd', g: 'kost', q: 'Hva var hovedretten til middag?', o: [['Fisk eller sjømat', 4], ['Bønner, linser eller vegetar', 4], ['Kylling, egg eller annet hvitt kjøtt', 3], ['Rødt kjøtt', 2], ['Pølser, bacon eller annet bearbeidet kjøtt', 0], ['Annet eller ingen middag', 2]] },
   { id: 'sott', g: 'kost', q: 'Godteri, snacks, kaker eller sukkerholdig drikke?', o: [['Ingenting', 6], ['Litt', 3], ['En del', 0]] },
   { id: 'mengde', g: 'kost', q: 'Hvordan var mengden mat i dag?', o: [['Passe, med jevne måltider', 5], ['Litt for mye eller litt småspising', 3], ['Mye mer enn planlagt', 0], ['For lite, hoppet over måltider', 2]] },
   { id: 'drikke', g: 'kost', q: 'Hva drakk du mest når du var tørst?', o: [['Vann', 3], ['Sukkerfri brus eller saft', 2], ['Juice, brus eller annet med sukker', 0]] },
-  { id: 'alk', g: 'vaner', q: 'Alkohol i dag?', o: [['Nei', 6], ['1–2 enheter', 3], ['3 eller flere', 0]] },
-  { id: 'sovn', g: 'vaner', q: 'Hvor lenge sov du i natt?', o: [['7–9 timer', 8], ['6–7 timer', 5], ['Under 6 timer', 0], ['Over 9 timer', 6]] },
+  { id: 'alk', g: 'vaner', q: 'Alkohol i dag?', o: [['Nei', 5], ['1–2 enheter', 3], ['3 eller flere', 0]] },
+  { id: 'sovn', g: 'vaner', q: 'Hvor lenge sov du i natt?', o: [['7–9 timer', 6], ['6–7 timer', 4], ['Under 6 timer', 0], ['Over 9 timer', 5]] },
   { id: 'form', g: 'info', q: 'Hvordan var formen i dag?', h: 'Teller ikke i scoren. Brukes til å se sammenhenger over tid.', o: [['Topp', null], ['Bra', null], ['Middels', null], ['Tung', null], ['Dårlig', null]] }
 ];
 
@@ -349,7 +382,8 @@ const CHAL = [
   { n: 'Allsidig uke', d: 'Aktivitet i 4 kategorier', f: w => [w.ncat, 4] },
   { n: 'Jevn uke', d: 'Dekk dagsbehovet 6 av 7 dager', f: w => [w.hit, 6] },
   { n: 'Ny vri', d: '5 ulike aktiviteter denne uka', f: w => [w.nact, 5] },
-  { n: 'Hvit uke', d: '6 dager uten alkohol', f: w => [w.noalk, 6] }
+  { n: 'Hvit uke', d: '6 dager uten alkohol', f: w => [w.noalk, 6] },
+  { n: 'Rolig uke', d: 'Minst 20 minutter lesing eller annen ro 4 dager', f: w => [w.ro, 4] }
 ];
 
 const BADGES = [
@@ -393,6 +427,9 @@ const BADGES = [
   ['full', 'Full pakke', 'Alle fem kategorier på én uke', a => [a.fullWeek, 1], 'c5'],
   ['kv7', 'Sju kvelder', 'Kveldssjekk 7 dager på rad', a => [a.checkBest, 7], 'c4'],
   ['kv30', 'Trofast', '30 kveldssjekker', a => [a.checks, 30], 'c4'],
+  ['ro1', 'Første rolige stund', 'Minst 20 minutter lesing eller annen ro én dag', a => [a.roDays, 1], 'c6'],
+  ['ro7', 'Lesehest', 'Minst 20 minutter ro 7 dager på rad', a => [a.roBest, 7], 'c6'],
+  ['ro30', 'Ro i sjelen', '30 dager med minst 20 minutter ro', a => [a.roDays, 30], 'c6'],
   ['fg7', 'Fem om dagen', '7 dager med minst fem porsjoner frukt og grønt', a => [a.fg5, 7], 'good'],
   ['top1', 'Toppdag', 'Dagsscore på 90 eller mer', a => [a.top, 1], 'gold'],
   ['top10', 'Ti toppdager', '10 dager med dagsscore på 90 eller mer', a => [a.top, 10], 'gold'],
@@ -439,6 +476,7 @@ const typLevel = a => a.typ != null ? a.typ : Math.min(1, (a.met || [0]).length 
 function actPoints(a, v, i) {
   v = Math.max(0, +v || 0);
   if (a.unit === 'skritt') return v / 100;
+  if (a.cat === 'ro') return 0;
   if (a.unit === 'reps') return v * a.ppr;
   const met = a.met[Math.min(i || 0, a.met.length - 1)];
   return v * (met - 1) / K;
@@ -468,7 +506,7 @@ function actScore(cover) {
 
 /* ---------- én dag ---------- */
 function dayCalc(doc, need, kg) {
-  const r = { ap: 0, cat: { hverdag: 0, kondis: 0, styrke: 0, myk: 0, fritid: 0 }, steps: 0, stepsDed: 0, stepsPts: 0, vig: 0, mod: 0, flexMin: 0, list: [], need: need || NEED_STD, chk: null, kcal: null };
+  const r = { ap: 0, cat: { hverdag: 0, kondis: 0, styrke: 0, myk: 0, fritid: 0, ro: 0 }, roMin: 0, steps: 0, stepsDed: 0, stepsPts: 0, vig: 0, mod: 0, flexMin: 0, list: [], need: need || NEED_STD, chk: null, kcal: null };
   let ded = 0, mm = 0;
   const E = (doc && doc.e) || {};
   if (doc && doc.g) r.need = clampNeed(+doc.g || r.need);
@@ -478,6 +516,7 @@ function dayCalc(doc, need, kg) {
     r.ap += p; r.cat[x.c] += p; ded += +x.s || 0;
     if (m >= 6) r.vig += mins; else if (m >= 3) r.mod += mins;
     if (x.c === 'myk') r.flexMin += v;
+    if (x.c === 'ro') r.roMin += v;
     mm += Math.max(0, m - 1) * mins;
     r.list.push({ id, a: x.a, v, i: x.i || 0, u: x.u, p, c: x.c, m, t: +x.t || 0 });
   }
@@ -493,6 +532,7 @@ function dayCalc(doc, need, kg) {
   r.top = Math.round(r.ap) >= Math.round(r.need * TOP_COVER);
   r.cover = r.ap / r.need;
   r.chk = checkScore(doc && doc.c);
+  if (r.chk) { r.chk.ro = roPts(r.roMin); r.chk.vaner += r.chk.ro; }
   r.act50 = actScore(r.cover);
   r.score = r.act50 + (r.chk ? r.chk.kost + r.chk.vaner : 0);
   if (kg) r.kcal = Math.round(mm * 0.0175 * kg);
@@ -535,6 +575,51 @@ function weightSeries(priv) {
   return out.sort((a, b) => a[0] < b[0] ? -1 : 1);
 }
 
+/* ---------- vektoppfølging ----------
+   Trend: snittet av veiingene de siste sju dagene fram til og med hver veiing. Den jevner ut svingninger fra dag til dag.
+   Endring: trenden nå mot trenden slik den var for en uke, fire uker eller siden sesongstart.
+   Tempo: rett linje gjennom veiingene de siste 28 dagene (minste kvadraters metode), i kg per uke.
+   Anslag for målvekt: bare når tempoet går mot målet og er minst 0,05 kg per uke, og høyst to år fram. */
+function weightTrend(ser) {
+  return ser.map((p, i) => { let n = 0, sum = 0; for (let j = i; j >= 0 && diffDays(p[0], ser[j][0]) < 7; j--) { sum += ser[j][1]; n++; } return [p[0], p[1], sum / n]; });
+}
+const trendAt = (tr, d) => { let v = null; for (const p of tr) { if (p[0] > d) break; v = p; } return v; };
+function weightRate(ser, end, days) {
+  const pts = ser.filter(p => p[0] <= end && diffDays(end, p[0]) < (days || 28));
+  if (pts.length < 2 || diffDays(pts[pts.length - 1][0], pts[0][0]) < 7) return null;
+  const xs = pts.map(p => diffDays(p[0], pts[0][0])), mx = xs.reduce((a, b) => a + b, 0) / xs.length, my = pts.reduce((a, p) => a + p[1], 0) / pts.length;
+  let sxy = 0, sxx = 0; pts.forEach((p, i) => { sxy += (xs[i] - mx) * (p[1] - my); sxx += (xs[i] - mx) * (xs[i] - mx); });
+  return sxx ? sxy / sxx * 7 : null;                                       // kg per uke
+}
+function weightInfo(ser, td, goal, gd) {
+  if (!ser.length) return null;
+  const tr = weightTrend(ser), last = tr[tr.length - 1], end = last[0], now = last[2];
+  const chg = days => { const r = trendAt(tr, addDays(end, -days)); return r ? { kg: now - r[2], pct: (now - r[2]) / r[2] * 100, from: r[0] } : null; };
+  const seasonStart = td < PROD_START ? null : PROD_START, s0 = seasonStart ? tr.find(p => p[0] >= seasonStart) : tr[0];
+  const since = s0 && s0[0] !== end ? { kg: now - s0[2], pct: (now - s0[2]) / s0[2] * 100, from: s0[0], season: !!seasonStart } : null;
+  const I = { tr, last, now, week: chg(7), month: chg(28), since, rate: weightRate(ser, end, 28), goal: null };
+  if (goal > 0) {
+    const g0 = (gd && tr.find(p => p[0] >= gd)) || tr[0], start = g0[2], left = now - goal, span = start - goal;
+    const prog = Math.abs(span) < 0.05 ? (Math.abs(left) < 0.05 ? 1 : 0) : Math.max(0, Math.min(1, (start - now) / span));
+    const G = { goal, start, from: g0[0], left, prog, reached: Math.abs(left) < 0.05 || (span > 0 ? now <= goal : span < 0 ? now >= goal : false), eta: null, why: '' };
+    if (G.reached) G.why = 'nådd';
+    else if (I.rate == null) G.why = 'data';
+    else if (Math.abs(I.rate) < 0.05 || Math.sign(I.rate) !== Math.sign(goal - now)) G.why = 'retning';
+    else { const wk = (goal - now) / I.rate; if (wk > 104) G.why = 'langt'; else G.eta = addDays(end, Math.round(wk * 7)); }
+    I.goal = G;
+  }
+  return I;
+}
+/* Vekt per uke (snitt av veiingene i uka) sammen med ukas snitt av dagsscoren, de siste tolv ukene. */
+function weightWeeks(ser, weeks, td) {
+  const out = [];
+  for (let i = 11; i >= 0; i--) {
+    const ws = addDays(weekStart(td), -7 * i), inW = ser.filter(p => weekStart(p[0]) === ws), W = weeks[ws];
+    out.push({ ws, kg: inW.length ? inW.reduce((a, p) => a + p[1], 0) / inW.length : null, sc: W && W.avg != null ? W.avg : null, n: W ? W.scN : 0 });
+  }
+  return out;
+}
+
 /* ---------- hele modellen: personer, uker, premier ---------- */
 function finishWeek(W, need) {
   W.need = 7 * need; W.okNeed = Math.round(W.ap) >= W.need; W.okStr = W.str >= 2; W.okVig = W.vig >= 75; W.okFlex = W.flex >= 2;
@@ -544,7 +629,7 @@ function finishWeek(W, need) {
   return W;
 }
 const weekOf = (P, ws) => P.weeks[ws] || finishWeek(newWeek(ws), P.need);
-function newWeek(ws) { return { ws, ap: 0, hit: 0, top: 0, str: 0, vig: 0, flex: 0, steps: 0, chk: 0, fg5: 0, noalk: 0, cat: { hverdag: 0, kondis: 0, styrke: 0, myk: 0, fritid: 0 }, acts: {}, sc: 0, scN: 0 }; }
+function newWeek(ws) { return { ws, ap: 0, hit: 0, top: 0, str: 0, vig: 0, flex: 0, ro: 0, steps: 0, chk: 0, fg5: 0, noalk: 0, cat: { hverdag: 0, kondis: 0, styrke: 0, myk: 0, fritid: 0 }, acts: {}, sc: 0, scN: 0 }; }
 
 function buildModel(S, td) {
   const trial = td < PROD_START;
@@ -564,8 +649,8 @@ function buildModel(S, td) {
   const curWs = weekStart(td);
 
   for (const P of list) {
-    const A = P.agg = { ap: 0, n: 0, hitDays: 0, topDays: 0, stepsMax: 0, stepsTot: 0, strDays: 0, cnt: {}, amt: {}, pts: {}, vig: 0, flexS: 0, checks: 0, checkBest: 0, fg5: 0, top: 0, normWeeks: 0, both: 0, team: 0, wins: 0, custom: 0, fullWeek: 0, distinct: 0, best: 0, daysN: 0 };
-    let crun = 0, prev = null;
+    const A = P.agg = { ap: 0, n: 0, hitDays: 0, topDays: 0, stepsMax: 0, stepsTot: 0, strDays: 0, cnt: {}, amt: {}, pts: {}, vig: 0, flexS: 0, checks: 0, checkBest: 0, roDays: 0, roBest: 0, roMin: 0, fg5: 0, top: 0, normWeeks: 0, both: 0, team: 0, wins: 0, custom: 0, fullWeek: 0, distinct: 0, best: 0, daysN: 0 };
+    let crun = 0, prev = null, rrun = 0, rprev = null;
     const add = (id, v, p, W) => { A.n++; A.cnt[id] = (A.cnt[id] || 0) + 1; A.amt[id] = (A.amt[id] || 0) + v; A.pts[id] = (A.pts[id] || 0) + p; W.acts[id] = 1; };
     for (const d of Object.keys(P.days).sort()) {
       const c = P.days[d], ws = weekStart(d), W = P.weeks[ws] || (P.weeks[ws] = newWeek(ws));
@@ -576,7 +661,9 @@ function buildModel(S, td) {
       A.vig += c.vig; W.vig += c.vig;
       if (c.flexMin >= 10) { A.flexS++; W.flex++; }
       for (const k of CATS) W.cat[k] += c.cat[k];
-      for (const x of c.list) add(x.a, x.v, x.p, W);
+      for (const x of c.list) if (x.c !== 'ro') add(x.a, x.v, x.p, W); // ro teller ikke som økt eller ny aktivitet
+      A.roMin += c.roMin;
+      if (c.roMin >= RO_FULL) { A.roDays++; W.ro++; rrun = rprev && diffDays(d, rprev) === 1 ? rrun + 1 : 1; rprev = d; if (rrun > A.roBest) A.roBest = rrun; }
       if (c.chk) {
         A.checks++; W.chk++; W.sc += c.score; W.scN++;
         crun = prev && diffDays(d, prev) === 1 ? crun + 1 : 1; prev = d; if (crun > A.checkBest) A.checkBest = crun;
@@ -890,17 +977,23 @@ function selfTest() {
   t('Skritt i en løpetur telles ikke dobbelt', Math.round(day(Object.assign({ r: run }, st(10000))).ap) === 139);
   t('Slettede registreringer teller ikke', day({ r: Object.assign({}, run, { x: 1 }) }).ap === 0);
   const mx = {}; for (const q of CHECK) mx[q.g] = (mx[q.g] || 0) + Math.max.apply(null, q.o.map(o => o[1] || 0));
-  t('Kveldssjekken gir høyst 30 for kosthold og 20 for vaner', mx.kost === 30 && mx.vaner === 20);
+  t('Kveldssjekken gir høyst 30 for kosthold og 20 for vaner, der 4 er for ro', mx.kost === 30 && mx.vaner + RO_MAX === 20);
+  { const L = BASE.find(a => a.id === 'lesing'), e = makeEntry(L, 25, 0), doc = { e: { l1: e }, c: Object.assign({ done: 1 }, ...CHECK.map(q => ({ [q.id]: 0 }))) };
+    const d = dayCalc(doc, 100, null), d2 = dayCalc({ e: { l1: makeEntry(L, 12, 0) }, c: doc.c }, 100, null), d0 = dayCalc({ e: { l1: e } }, 100, null);
+    t('Lesing gir ingen aktivitetspoeng, men 20 minutter ro gir 4 og 10 minutter 2 i vanedelen', e.p === 0 && d.ap === 0 && d.chk.ro === 4 && d.chk.vaner === 20 && d2.chk.ro === 2 && d0.score === 0); }
   const best = { done: 1 }; for (const q of CHECK) { let bi = 0; q.o.forEach((o, i) => { if ((o[1] || 0) > (q.o[bi][1] || 0)) bi = i; }); best[q.id] = bi; }
   t('10 000 skritt er forventet nivå og gir 35 av 50 i aktivitetsscore', day(st(10000)).act50 === 35 && day(st(5000)).act50 === 18);
-  t('10 000 skritt og beste svar gir 85: god dag, ikke toppdag', day(st(10000), best).score === 85);
-  t('15 000 skritt og beste svar gir dagsscore 100', day(st(15000), best).score === 100 && day(st(12500)).act50 === 43);
+  const ro20 = { l1: makeEntry(BASE.find(a => a.id === 'lesing'), 20, 0) }, mr = n => Object.assign({}, st(n), ro20);
+  t('10 000 skritt, beste svar og 20 minutter ro gir 85: god dag, ikke toppdag', day(mr(10000), best).score === 85 && day(st(10000), best).score === 81);
+  t('15 000 skritt, beste svar og 20 minutter ro gir dagsscore 100', day(mr(15000), best).score === 100 && day(st(12500)).act50 === 43);
   t('Uten kveldssjekk er dagsscoren høyst 50', day(st(20000)).score === 50);
   const P = h => { const p = { days: {}, first: '2027-01-01' }; h.forEach((v, i) => { p.days[addDays(p.first, i)] = { hit: !!v }; }); return p; };
   let s = scanStreak(P([1, 1, 1, 1, 1, 1, 1, 0, 1, 1]), '2027-01-10');
   t('Rekke: jokeren fra dag sju redder én glipp', s.run === 9 && s.jok === 0);
   s = scanStreak(P([1, 1, 0, 1, 1]), '2027-01-05');
   t('Rekke: uten joker brytes rekken', s.run === 2 && s.best === 2);
+  { const ws = [['2027-01-01', 90], ['2027-01-08', 89], ['2027-01-15', 88], ['2027-01-22', 87], ['2027-01-29', 86]], I = weightInfo(ws, '2027-01-29', 80, '2027-01-01');
+    t('Vekt: tempo 1 kg per uke gir mål 80 kg seks uker etter siste veiing, og endring siste uke er −1 kg', Math.abs(I.rate + 1) < 1e-9 && I.goal.eta === '2027-03-12' && Math.abs(I.week.kg + 1) < 1e-9 && Math.abs(I.goal.prog - 0.4) < 1e-9 && weightInfo(ws, '2027-01-29', 95, null).goal.why === 'retning'); }
   t('Nivå 2 ved 200 poeng og nivå 10 ved 5 400', levelOf(199).L === 1 && levelOf(200).L === 2 && levelOf(5400).L === 10);
   t('Uke 50 i 2026 starter mandag 7. desember', isoWeek('2026-12-13') === 50 && weekStart('2026-12-13') === '2026-12-07');
   const base = { uid: 'a', people: { a: { name: 'A', need: 100 } }, acts: {}, rewards: {}, priv: {} };
@@ -924,7 +1017,7 @@ function selfTest() {
   return out;
 }
 
-if (typeof module !== 'undefined') module.exports = { VER, NYTT, selfTest, SYNC_DAYS, okRoom, okKey, okRelay, newRoom, newKey, packPair, unpackPair, seal, unseal, canon, fnv, sha256hex, admOk, admNorm, ADM_HASH, actScore, cleanDay, cleanDoc, cleanW, cleanShare, planImport, buildShare, buildRecovery, packCode, unpackCode, okId, okDate, ACT_EXP, TOP_COVER, GREI, SHARE_DAYS, PROD_START, K, BASE, CHECK, MILE, CHAL, BADGES, CATS, CAT, ymd, addDays, diffDays, dow, weekStart, isoWeek, allActs, actPoints, makeEntry, checkScore, dayCalc, scanStreak, levelOf, levelAt, buildModel, weekOf, latestKg, weightSeries, clampNeed, typLevel, r1, NORMAL, TOPP };
+if (typeof module !== 'undefined') module.exports = { VER, NYTT, selfTest, weightTrend, weightRate, weightInfo, weightWeeks, trendAt, ACT_CATS, RO_FULL, RO_MAX, roPts, SYNC_DAYS, okRoom, okKey, okRelay, newRoom, newKey, packPair, unpackPair, seal, unseal, canon, fnv, sha256hex, admOk, admNorm, ADM_HASH, actScore, cleanDay, cleanDoc, cleanW, cleanShare, planImport, buildShare, buildRecovery, packCode, unpackCode, okId, okDate, ACT_EXP, TOP_COVER, GREI, SHARE_DAYS, PROD_START, K, BASE, CHECK, MILE, CHAL, BADGES, CATS, CAT, ymd, addDays, diffDays, dow, weekStart, isoWeek, allActs, actPoints, makeEntry, checkScore, dayCalc, scanStreak, levelOf, levelAt, buildModel, weekOf, latestKg, weightSeries, clampNeed, typLevel, r1, NORMAL, TOPP };
 /* ================= LAGRING =================
    To måter: felles logg i appens database (den som er innlogget og eier appen), eller bare denne telefonen
    (alle andre, også uten Claude-konto). Dager utveksles da med kode, se deling i kjernen. */
@@ -1171,8 +1264,9 @@ async function boot() {
    Koder for hånd virker fortsatt og bruker de samme kontrollene (cleanShare og planImport). */
 const TEST = (typeof window !== 'undefined' && window.TF_TEST) || null; // bare kortere ventetider i de automatiske testene
 const SYNC_WAIT = (TEST && TEST.wait) || 800, SYNC_POLL = (TEST && TEST.poll) || 60000;
-/* Reglene som limes inn i databasen: bare rom med lange navn kan leses og skrives, innholdet må være tekst, og rommene kan ikke listes. */
-const SYNC_RULES = '{\n  "rules": {\n    "toppform": {\n      "$rom": {\n        ".read": "$rom.length >= 20",\n        ".write": "$rom.length >= 20",\n        "$plass": {\n          ".validate": "newData.isString() && newData.val().length < 200000"\n        }\n      }\n    }\n  }\n}';
+/* Reglene som limes inn i databasen: bare rom med lange navn kan leses og skrives, og rommene kan ikke listes.
+   En plass er enten kryptert tekst fra appen, eller dagens skritt fra snarveien som { s: tall } (fra 0.7). */
+const SYNC_RULES = '{\n  "rules": {\n    "toppform": {\n      "$rom": {\n        ".read": "$rom.length >= 20",\n        ".write": "$rom.length >= 20",\n        "$plass": {\n          ".validate": "(newData.isString() && newData.val().length < 200000) || newData.hasChildren([\'s\'])",\n          "s": { ".validate": "(newData.isNumber() && newData.val() >= 0 && newData.val() < 200000) || (newData.isString() && newData.val().length < 20)" },\n          "$felt": { ".validate": "$felt === \'s\'" }\n        }\n      }\n    }\n  }\n}';
 const SYNC = { busy: false, again: 0, t: 0, err: '', ok: 0, started: false, snap: null, diff: null, hello: null };
 const syncCfg = () => { const c = APP ? lsGet(LS + '.synk') : null; return isObj(c) && c.on && okRelay(c.u) === c.u && okRoom(c.r) && okKey(c.k) ? c : null; };
 const syncMeta = () => { const m = lsGet(LS + '.synkm'); return isObj(m) ? m : {}; };
@@ -1212,13 +1306,49 @@ async function syncPush(keep, force) {
   return true;
 }
 
+/* ---------- skritt fra Helse ----------
+   En snarvei på telefonen legger dagens skritt på plassen h<delings-id>-<dato> i rommet, som { s: tall } eller tekst.
+   Appen tar tallet inn når det er høyere enn det som står for dagen, og fjerner plasser eldre enn 35 dager. */
+const HELSE_DAYS = 14, HELSE_KEEP = 35, HRE = /^h([A-Za-z0-9_]+)-(\d{4}-\d\d-\d\d)$/;
+const helsePrefix = c => c.u + '/toppform/' + c.r + '/h' + mySid() + '-';
+function parseSteps(v) {
+  if (isObj(v)) v = v.s;
+  if (typeof v === 'number') return v >= 0 && v < 200000 ? Math.round(v) : null;
+  if (typeof v !== 'string') return null;
+  const m = /\d[\d.,]*/.exec(v.replace(/[\s  '"]/g, '')); if (!m) return null;
+  const t = /[.,]\d{1,2}$/.test(m[0]) ? m[0].replace(/[.,]\d{1,2}$/, '') : m[0], n = +t.replace(/[.,]/g, '');
+  return n >= 0 && n < 200000 ? n : null;
+}
+async function syncHelse(room, c) {
+  const sid = mySid(), td = ymd(new Date()), got = [], old = [];
+  for (const k of Object.keys(room)) {
+    const m = HRE.exec(k); if (!m || m[1] !== sid) continue;
+    const age = diffDays(td, m[2]); if (age > HELSE_KEEP) { old.push(k); continue; }
+    if (age < -1 || age > HELSE_DAYS) continue;
+    const v = parseSteps(room[k]); if (v != null) got.push([m[2], v]);
+  }
+  got.sort((a, b) => a[0] < b[0] ? -1 : 1);
+  let n = 0; const o = got.length && SYNC.snap ? SYNC.snap() : null;
+  for (const [d, v] of got) {
+    const key = d + '_' + S.uid, ex = S.days[key], st = ex && ex.e && ex.e.steps, cur = st && !st.x ? +st.v || 0 : 0;
+    if (v <= cur) continue;                                                       // det høyeste tallet gjelder
+    const base = { uid: S.uid, date: d, u: Date.now() }; if (!ex || !ex.g) base.g = clampNeed((S.people[S.uid] || {}).need);
+    await Store.patch('days', key, Object.assign(base, { e: { steps: { a: 'skritt', v, t: Date.now(), x: 0, h: 1 } } })); n++;
+  }
+  if (n && SYNC.diff) SYNC.diff(o);
+  if (got.length) { const l = got[got.length - 1], m = syncMeta(); if (!isObj(m.helse) || m.helse.d !== l[0] || m.helse.v !== l[1]) { syncSet({ helse: { d: l[0], v: l[1], at: Date.now() } }); if (!n) changed(); } }
+  for (const k of old.slice(0, 5)) relaySet(c, k, null).catch(() => {});
+  return n;
+}
+
 /* Henter rommet og tar inn det som er nytt fra de andre. Svarer true når egen plass mangler eller er endret av andre, så den sendes på nytt. */
 async function syncPull() {
   const c = syncCfg(); if (!c || !hasMe()) return false;
   const all = await relay('GET', relayUrl(c)), room = isObj(all) ? all : {}, sid = mySid(), m = syncMeta(), seen = {}, got = [], td = ymd(new Date());
   const meg = String(S.people[S.uid].name || '').trim().toLowerCase();
   let own = '';
-  for (const k of Object.keys(room).slice(0, 12)) {
+  await syncHelse(room, c);
+  for (const k of Object.keys(room).filter(k => !HRE.test(k)).slice(0, 12)) {
     if (k === sid || !okId(k) || typeof room[k] !== 'string') continue;
     const h = fnv(room[k]); seen[k] = h;
     if (isObj(m.seen) && m.seen[k] === h) { if (m.own === k) own = k; continue; } // lest før. Innhold som ikke lot seg lese, prøves ikke igjen før det endres
@@ -1343,6 +1473,9 @@ const canShare = () => APP && typeof navigator.share === 'function';
 const canPaste = () => APP && !!navigator.clipboard && typeof navigator.clipboard.readText === 'function';
 const SYERR = { adresse: 'Adressen må være databasens egen adresse hos Firebase. Den slutter på firebasedatabase.app eller firebaseio.com.', nekt: 'Databasen avviser appen. Kontroller at reglene er limt inn og publisert.', finnes: 'Fant ikke databasen. Kontroller adressen.', nett: 'Fikk ikke kontakt med databasen. Kontroller nettet og adressen.', feil: 'Databasen svarte ikke som ventet. Prøv igjen om litt.', ingen: 'Fant ingen koblingskode i teksten.', skadet: 'Koblingskoden er ikke komplett. Kopier hele meldingen på nytt.', ny: 'Koblingskoden er laget i en nyere versjon. Oppdater appen først.' };
 const syErr = e => SYERR[e] || SYERR.feil;
+const LOGGNAVN = { start: 'Start', klar: 'Klar', feil: 'Feil', 'nød': 'Nødmelding', avbrutt: 'Avbrutt', nett: 'Nett' };
+const loggList = () => { const a = lsGet('toppform.logg'); return Array.isArray(a) ? a.filter(x => isObj(x) && typeof x.t === 'number') : []; };
+const loggText = () => loggList().map(x => { const d = new Date(x.t); return pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()) + '  ' + (LOGGNAVN[x.k] || String(x.k)) + '  ' + String(x.m || ''); }).join('\n') + '\nVersjon ' + VER + (window.TF_BUILD ? ', bygg ' + window.TF_BUILD : '') + '\n' + navigator.userAgent;
 /* Under oppsett kan manglende svar også skyldes feil adresse eller regler som ikke er publisert, så det nevnes. */
 const syErrOpp = e => e === 'nett' ? 'Fikk ikke kontakt med databasen. Kontroller nettet, adressen og at reglene er publisert.' : syErr(e);
 const klokke = t => { const d = new Date(t); return ymd(d) === today() ? 'kl. ' + pad(d.getHours()) + '.' + pad(d.getMinutes()) : updText(t); };
@@ -1359,7 +1492,11 @@ const kgNow = m => (m.kg && m.kg.kg) || null;
 
 /* ---------- tegning ---------- */
 let drawQ = false;
-function draw() { if (drawQ) return; drawQ = true; requestAnimationFrame(() => { drawQ = false; paint(); }); }
+function draw() { if (drawQ) return; drawQ = true; requestAnimationFrame(() => { drawQ = false; paint(); started2(); }); }
+/* Merker at appen har startet. Da fjernes eventuell melding om at den ikke startet (app-utgaven). */
+function started2() { if (window.TF_OK || S.mode === 'boot') return; window.TF_OK = 1; const s = document.getElementById('tf-sos'); if (s) s.remove(); if (window.TF_LOG) window.TF_LOG('klar', Math.round(performance.now()) + ' ms'); cleanUrl(); }
+/* Fjerner ?oppdater= fra adressen etter en oppdatering, så den ikke blir liggende. */
+function cleanUrl() { try { if (/[?&]oppdater=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} }
 onChange = draw;
 onWriteError = e => { S.err = (e && e.code) || 'unavailable'; toast('Kunne ikke lagre i appens database. Sjekk nettet og prøv igjen.'); draw(); };
 
@@ -1493,26 +1630,51 @@ function trendChart(P, m) {
   });
   return s + refLine(L, W - R, y(need), 'Ukesbehov', nf(need)) + '</svg>';
 }
+/* Vektkurven: hver veiing som et punkt, trenden (snitt siste sju dager) som linje, og målvekten som stiplet linje. */
 function weightChart(ser, goal) {
-  const pts = ser.slice(-150), t0 = toUTC(pts[0][0]), t1 = Math.max(toUTC(pts[pts.length - 1][0]), t0 + 864e5 * 14);
-  let lo = Math.min(...pts.map(p => p[1])), hi = Math.max(...pts.map(p => p[1]));
+  const tr = weightTrend(ser).slice(-150), t0 = toUTC(tr[0][0]), t1 = Math.max(toUTC(tr[tr.length - 1][0]), t0 + 864e5 * 14);
+  let lo = Math.min(...tr.map(p => Math.min(p[1], p[2]))), hi = Math.max(...tr.map(p => Math.max(p[1], p[2])));
   if (goal) { lo = Math.min(lo, goal); hi = Math.max(hi, goal); }
   lo = Math.floor(lo - 0.6); hi = Math.ceil(hi + 0.6); const st = hi - lo <= 5 ? 1 : hi - lo <= 12 ? 2 : 5;
   const W = 320, H = 176, L = 30, R = goal ? 46 : 14, T = 16, B = 24, x = d => L + (toUTC(d) - t0) / (t1 - t0) * (W - L - R), y = v => T + (hi - v) / (hi - lo) * (H - T - B);
-  let s = `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="Vekt over tid">`;
+  let s = `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="Vekt over tid, med trend">`;
   for (let v = Math.ceil(lo / st) * st; v <= hi; v += st) s += `<line x1="${L}" x2="${W - R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="var(--line)"/><text class="ax" x="${L - 6}" y="${(y(v) + 3.5).toFixed(1)}" text-anchor="end">${v}</text>`;
-  s += `<text class="ax" x="${L}" y="${H - 8}">${dshort(pts[0][0])}</text><text class="ax" x="${W - R}" y="${H - 8}" text-anchor="end">${dshort(fromUTC(t1))}</text>`;
+  s += `<text class="ax" x="${L}" y="${H - 8}">${dshort(tr[0][0])}</text><text class="ax" x="${W - R}" y="${H - 8}" text-anchor="end">${dshort(fromUTC(t1))}</text>`;
   if (goal) s += refLine(L, W - R, y(goal), 'Mål', nf(goal, 1) + ' kg');
-  s += `<path d="${pts.map((p, i) => (i ? 'L' : 'M') + x(p[0]).toFixed(1) + ',' + y(p[1]).toFixed(1)).join('')}" fill="none" stroke="var(--c1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
-  const e = pts[pts.length - 1];
-  s += `<circle cx="${x(e[0]).toFixed(1)}" cy="${y(e[1]).toFixed(1)}" r="5" fill="var(--c1)" stroke="var(--surface)" stroke-width="2"/>`;
-  for (const p of pts) s += `<circle class="mk" tabindex="0" cx="${x(p[0]).toFixed(1)}" cy="${y(p[1]).toFixed(1)}" r="12" fill="transparent" data-tip="${dshort(p[0])}: ${nf(p[1], 1)} kg"/>`;
+  for (const p of tr) s += `<circle cx="${x(p[0]).toFixed(1)}" cy="${y(p[1]).toFixed(1)}" r="4" fill="var(--base)" stroke="var(--surface)" stroke-width="1.5"/>`;
+  if (tr.length > 1) s += `<path d="${tr.map((p, i) => (i ? 'L' : 'M') + x(p[0]).toFixed(1) + ',' + y(p[2]).toFixed(1)).join('')}" fill="none" stroke="var(--c1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  const e = tr[tr.length - 1];
+  s += `<circle cx="${x(e[0]).toFixed(1)}" cy="${y(e[2]).toFixed(1)}" r="5" fill="var(--c1)" stroke="var(--surface)" stroke-width="2"/>`;
+  for (const p of tr) s += `<circle class="mk" tabindex="0" cx="${x(p[0]).toFixed(1)}" cy="${y(p[1]).toFixed(1)}" r="12" fill="transparent" data-tip="${dshort(p[0])}: ${nf(p[1], 1)} kg, trend ${nf(p[2], 1)} kg"/>`;
+  return s + '</svg><div class="leg"><span><i style="background:var(--c1)"></i>Trend, snitt sju dager</span><span><i style="background:var(--base);border-radius:50%"></i>Veiing</span></div>';
+}
+/* Vekt og dagsscore per uke: to små diagrammer over hverandre med samme ukeakse, hver med sin egen skala. */
+function weightWeekChart(rows) {
+  const W = 320, L = 30, R = 46, T = 14, H1 = 92, G = 26, H2 = 92, B = 22, H = T + H1 + G + H2 + B, n = rows.length, band = (W - L - R) / n, cx = i => L + band * (i + 0.5);
+  const kgs = rows.filter(r => r.kg != null).map(r => r.kg); let lo = Math.floor(Math.min(...kgs) - 0.5), hi = Math.ceil(Math.max(...kgs) + 0.5); if (hi - lo < 2) { lo -= 1; hi += 1; }
+  const y1 = v => T + (hi - v) / (hi - lo) * H1, y2 = v => T + H1 + G + (100 - v) / 100 * H2;
+  let s = `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="Vekt og snitt av dagsscoren per uke">`;
+  s += `<text class="ax now" x="${L}" y="${T - 4}">Vekt, kg</text><text class="ax now" x="${L}" y="${T + H1 + G - 4}">Dagsscore, snitt</text>`;
+  for (const v of [lo, hi]) s += `<line x1="${L}" x2="${W - R}" y1="${y1(v).toFixed(1)}" y2="${y1(v).toFixed(1)}" stroke="var(--line)"/><text class="ax" x="${L - 6}" y="${(y1(v) + 3.5).toFixed(1)}" text-anchor="end">${v}</text>`;
+  for (const v of [0, 50, 100]) s += `<line x1="${L}" x2="${W - R}" y1="${y2(v).toFixed(1)}" y2="${y2(v).toFixed(1)}" stroke="var(--line)"/><text class="ax" x="${L - 6}" y="${(y2(v) + 3.5).toFixed(1)}" text-anchor="end">${v}</text>`;
+  s += refLine(L, W - R, y2(NORMAL), 'Normal', String(NORMAL));
+  const kp = rows.map((r, i) => r.kg != null ? [cx(i), y1(r.kg)] : null).filter(Boolean);
+  if (kp.length > 1) s += `<path d="${kp.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join('')}" fill="none" stroke="var(--c1)" stroke-width="2" stroke-linejoin="round"/>`;
+  rows.forEach((r, i) => {
+    const wk = 'uke ' + isoWeek(r.ws);
+    if (r.kg != null) s += `<circle cx="${cx(i).toFixed(1)}" cy="${y1(r.kg).toFixed(1)}" r="4" fill="var(--c1)" stroke="var(--surface)" stroke-width="1.5"/>`;
+    if (r.sc != null) { const bw = Math.min(14, band - 4), h = Math.max(2, (r.sc / 100) * H2); s += `<path d="${colPath(cx(i) - bw / 2, +(y2(0) - h).toFixed(1), bw, +h.toFixed(1), 4)}" fill="var(--c4)"/>`; }
+    s += `<rect class="mk" tabindex="0" x="${(cx(i) - band / 2).toFixed(1)}" y="${T}" width="${band.toFixed(1)}" height="${H1 + G + H2}" fill="transparent" data-tip="${esc(wk[0].toUpperCase() + wk.slice(1))}: ${r.kg != null ? nf(r.kg, 1) + ' kg' : 'ingen veiing'}, ${r.sc != null ? 'dagsscore ' + nf(r.sc) + ' i snitt' : 'ingen kveldssjekk'}"/>`;
+    if (i % 3 === n % 3 || i === n - 1) s += `<text class="ax" x="${cx(i).toFixed(1)}" y="${H - 6}" text-anchor="middle">u${isoWeek(r.ws)}</text>`;
+  });
   return s + '</svg>';
 }
+const sgn = (v, d) => (v > 0.05 ? '+' : v < -0.05 ? '−' : '') + nf(Math.abs(v), d == null ? 1 : d);
 const legendCats = cat => { const ks = CATS.filter(k => cat[k] > 0); return ks.length ? '<div class="leg">' + ks.map(k => `<span><i style="background:var(--${CAT[k].c})"></i>${esc(CAT[k].n)} <b>${nf(cat[k])}</b></span>`).join('') + '</div>' : ''; };
 const goalRow = (name, cur, tgt, unit, ok) => `<div class="mrow"><span>${name}</span><span class="v">${ok ? ic('check', 'okc') : ''}${nf(cur)} / ${nf(tgt)}${unit ? ' ' + unit : ''}</span><div class="meter${ok ? ' ok' : ''}"><i style="width:${Math.min(100, cur / tgt * 100).toFixed(1)}%"></i></div></div>`;
 function rateText(a) {
   if (a.unit === 'skritt') return '1 000 skritt = 10 poeng';
+  if (a.cat === 'ro') return 'ingen aktivitetspoeng, 20 minutter gir 4 poeng for ro i dagsscoren';
   if (a.unit === 'reps') return '100 repetisjoner = ' + nf(100 * a.ppr) + ' poeng';
   return nf(30 * (a.met[typLevel(a)] - 1) / K) + ' poeng per 30 min';
 }
@@ -1554,7 +1716,7 @@ function entryList(m, c, d) {
   return '<div class="list">' + c.list.map(x => {
     const a = m.acts[x.a] || { n: 'Aktivitet', e: '⭐' }, st = x.id === 'steps';
     const det = entryText(a, x) + (st && c.stepsDed ? ' · ' + nf(c.stepsDed) + ' regnes i øktene' : '');
-    return `<button class="li" data-a="${st ? 'steps' : 'edit'}" data-id="${esc(x.id)}" data-d="${d}"><span class="em ${CAT[x.c] ? CAT[x.c].c : ''}">${esc(a.e)}</span><span class="t"><b>${esc(a.n)}</b><span>${esc(det)}</span></span><span class="p">${nf(x.p)}<small>p</small></span></button>`;
+    return `<button class="li" data-a="${st ? 'steps' : 'edit'}" data-id="${esc(x.id)}" data-d="${d}"><span class="em ${CAT[x.c] ? CAT[x.c].c : ''}">${esc(a.e)}</span><span class="t"><b>${esc(a.n)}</b><span>${esc(det)}</span></span>${x.c === 'ro' ? '<span class="p"><small>ro</small></span>' : `<span class="p">${nf(x.p)}<small>p</small></span>`}</button>`;
   }).join('') + '</div>';
 }
 function streakCard(P) {
@@ -1598,7 +1760,7 @@ function vIdag(m) {
 function vLogg(m) {
   const cnt = m.me.agg.cnt;
   let h = `<div class="rowx" style="margin-top:8px"><button class="btn wide" data-a="pick">${ic('plus')}Registrer aktivitet</button></div><p class="sub">Trykk på en aktivitet for å se loggen og tallene for den. Poeng per 30 minutter gjelder vanlig innsats.</p>`;
-  for (const k of CATS) {
+  for (const k of ACT_CATS) {
     const arr = Object.values(m.acts).filter(a => a.cat === k && shown(a));
     h += `<h2><i class="sw" style="background:var(--${CAT[k].c})"></i>${esc(CAT[k].n)}</h2><div class="list">` + arr.map(a => `<button class="li" data-a="act" data-id="${esc(a.id)}"><span class="em ${CAT[a.cat].c}">${esc(a.e)}</span><span class="t"><b>${esc(a.n)}</b><span>${esc(rateText(a))}${cnt[a.id] ? ' · ' + cnt[a.id] + (cnt[a.id] === 1 ? ' gang' : ' ganger') : ''}</span></span>${ic('chev-r')}</button>`).join('') + '</div>';
   }
@@ -1664,9 +1826,20 @@ function vMeg(m) {
   let h = `<div class="card" style="margin-top:8px"><div class="rowx"><div><span class="sub">Profil</span><h3>${esc(me.name)}</h3></div><button class="btn sec sm sp" data-a="name">Endre</button></div><p class="sub" style="margin-bottom:0">Dagsbehov ${nf(me.need)} poeng · toppnivå ${nf(me.need * TOP_COVER)} · ukesbehov ${nf(me.need * 7)}</p></div>`;
   h += '<h2>Vekt</h2><div class="card">';
   if (ser.length) {
-    const last = ser[ser.length - 1], first = ser[0], l7 = ser.filter(p => diffDays(last[0], p[0]) < 7), avg = l7.reduce((s, p) => s + p[1], 0) / l7.length, df = last[1] - first[1];
-    h += `<div class="kpis in"><div class="kpi"><span>Siste, ${dshort(last[0])}</span><b>${nf(last[1], 1)}</b><small>kg</small></div><div class="kpi"><span>Siden ${dshort(first[0])}</span><b>${df > 0 ? '+' : df < 0 ? '−' : ''}${nf(Math.abs(df), 1)}</b><small>kg</small></div></div>`;
-    if (ser.length > 1) h += weightChart(ser, goal) + `<p class="sub">Snitt siste sju dager ${nf(avg, 1)} kg${goal ? ' · mål ' + nf(goal, 1) + ' kg' : ''}.</p>`;
+    const I = weightInfo(ser, m.td, goal, pm.gd || null), kpi = (lab, c, extra) => `<div class="kpi"><span>${lab}</span>${c ? `<b>${sgn(c.kg)}</b><small>kg</small>${extra ? `<span class="kx">${sgn(c.pct, 1)} %</span>` : ''}` : '<b>–</b><span class="kx">for lite data</span>'}</div>`;
+    h += `<div class="kpis in"><div class="kpi"><span>Trend nå, ${dshort(I.last[0])}</span><b>${nf(I.now, 1)}</b><small>kg</small><span class="kx">siste veiing ${nf(I.last[1], 1)} kg</span></div>` + kpi('Siste uke', I.week) + kpi('Siste fire uker', I.month) + kpi(I.since && I.since.season ? 'Siden 1. januar' : 'Siden start' + (I.since ? ', ' + dshort(I.since.from) : ''), I.since, true) + '</div>';
+    h += weightChart(ser, goal);
+    if (I.goal) {
+      const G = I.goal, rate = I.rate != null ? ' (' + sgn(I.rate, 2) + ' kg per uke)' : '';
+      const est = G.why === 'nådd' ? 'Målet er nådd. Godt jobbet.' : G.eta ? 'Med tempoet de siste fire ukene' + rate + ' nås målet rundt ' + dshort(G.eta) + ' ' + G.eta.slice(0, 4) + '.' :
+        G.why === 'data' ? 'Anslaget kommer når du har veid deg over minst en uke de siste fire ukene.' : G.why === 'langt' ? 'Med tempoet de siste fire ukene' + rate + ' tar det mer enn to år.' : 'Ikke anslått: trenden de siste fire ukene' + rate + ' går ikke mot målet.';
+      h += `<div class="mrow" style="margin-top:12px"><span><b>Mål ${nf(G.goal, 1)} kg</b><br><span class="sub">${G.why === 'nådd' ? 'Nådd' : 'Igjen ' + nf(Math.abs(G.left), 1) + ' kg'} · ${nf(G.prog * 100)} % av veien fra ${nf(G.start, 1)} kg (${dshort(G.from)})</span></span><span class="meter${G.why === 'nådd' ? ' ok' : ''}" role="img" aria-label="${nf(G.prog * 100)} prosent av veien til målet"><i style="width:${(G.prog * 100).toFixed(1)}%"></i></span></div><p class="sub">${est}</p>`;
+    } else h += '<p class="sub">Sett en målvekt med knappen Mål for å se fremdrift og anslag.</p>';
+    const wk = weightWeeks(ser, me.weeks, m.td);
+    if (wk.filter(r => r.kg != null).length >= 2 && wk.filter(r => r.sc != null).length >= 2) {
+      h += `<p style="margin:18px 0 4px"><b>Vekt og dagsscore per uke</b></p>` + weightWeekChart(wk) + '<p class="sub">Snitt av veiingene og av dagsscoren hver uke, de siste tolv ukene. Gir uker med høy score lavere vekt over tid, ser du det her.</p>';
+      h += `<details><summary class="sub">Vis som tabell</summary><div class="tvw"><table class="tv"><thead><tr><th>Uke</th><th>Vekt, kg</th><th>Dagsscore</th><th>Kveldssjekker</th></tr></thead><tbody>` + wk.slice().reverse().map(r => `<tr><td>${isoWeek(r.ws)}</td><td>${r.kg != null ? nf(r.kg, 1) : '–'}</td><td>${r.sc != null ? nf(r.sc) : '–'}</td><td>${r.n || 0}</td></tr>`).join('') + '</tbody></table></div></details>';
+    }
   } else h += '<p class="sub" style="margin-top:0">Vei deg til samme tid, for eksempel én fast morgen i uka. Vekten brukes også til å anslå energiforbruket ditt.</p>';
   h += `<div class="rowx" style="margin-top:8px"><button class="btn wide" data-a="weight">Registrer vekt</button><button class="btn sec" data-a="goal">Mål</button></div>`;
   h += `<label class="chk"><input type="checkbox" id="f-share" data-a="share-w"${pm.share ? ' checked' : ''}> Vis vektkurven min for den andre</label><p class="sub" style="margin-bottom:0">Vekten din er privat til du krysser av her.${syncCfg() ? ' Da deles vektkurven automatisk med den andre.' : useCodes(m) ? ' Da følger vektkurven med koden du sender.' : ''}</p></div>`;
@@ -1692,10 +1865,16 @@ function vMeg(m) {
       `<p class="sub">${+lsGet(LS + '.sendt') ? 'Du kopierte sist koden din ' + updText(+lsGet(LS + '.sendt')) + '.' : 'Du har ikke kopiert noen kode på denne telefonen ennå.'}</p><button class="btn wide" data-a="share">Send og hent kode</button>` +
       (APP ? `<div class="mrow" style="margin-top:14px;padding-top:12px"><span><b>Automatisk deling</b><br><span class="sub">Da ser dere hverandres registreringer uten å sende koder. Settes opp én gang.</span></span><button class="btn sec sm" data-a="synk">Sett opp</button></div>` : S.mode === 'local' ? '<p class="sub" style="margin-bottom:0">Automatisk deling uten koder finnes i appen på Hjem-skjermen.</p>' : '') + '</div>';
   }
+  if (APP && S.mode === 'local') {
+    const hm = syncMeta().helse;
+    h += `<h2>Skritt fra Helse</h2><div class="card"><p class="sub" style="margin-top:0">En snarvei på iPhone kan sende dagens skritt fra Helse til Toppform flere ganger om dagen. Skritt fra Apple Watch er med. Det høyeste tallet for dagen gjelder, så du kan fortsatt registrere for hånd.</p>` +
+      (!syncCfg() ? '<p class="sub" style="margin-bottom:0">Dette bruker databasen for automatisk deling. Slå på automatisk deling under Deling først.</p>' :
+        `<p class="sub">${isObj(hm) && hm.d ? 'Sist mottatt: ' + nf(hm.v) + ' skritt for ' + dshort(hm.d) + '.' : 'Ingenting mottatt fra snarveien ennå.'}</p><div class="rowx"><button class="btn sec wide" data-a="helse">Slik lager du snarveien</button><button class="btn sec wide" data-a="helse-kopier">Kopier adressen</button></div>`) + '</div>';
+  }
   if (S.mode === 'local') h += '<h2>Administrator</h2><div class="card">' + (S.adm
     ? `<div class="rowx">${ic('check', 'okc')}<b>Denne telefonen styrer felles premier og aktiviteter</b></div><p class="sub">Premiene og aktivitetene du legger inn, følger med når du deler, med kode eller automatisk. Den andre kan se dem, men ikke endre dem.</p><button class="btn sec wide" data-a="adm-off">${U.arm === 'adm' ? 'Bekreft at administrator skal låses' : 'Lås administrator på denne telefonen'}</button>`
     : `<p class="sub" style="margin-top:0">Felles premier og aktiviteter styres fra én telefon, som låses opp med administratorkoden. Uten kode fører du dine egne registreringer og ser det den andre deler.</p><button class="btn sec wide" data-a="adm">${ic('lock')}Jeg har administratorkode</button>`) + '</div>';
-  h += `<h2>Om appen</h2><div class="card"><div class="rowx"><div><span class="sub">Versjon</span><h3>${VER}</h3></div><span class="sp sub">${dshort(VER_DATE)} ${VER_DATE.slice(0, 4)}</span></div><p class="sub">${APP ? 'Appen ser etter ny versjon når den åpnes med nett.' : 'Nye versjoner kommer på samme lenke og lastes når appen åpnes.'} Registreringene beholdes. Står det samme versjonsnummer på begge telefonene, bruker dere samme utgave.</p><div class="rowx"><button class="btn sec wide" data-a="nytt">Nytt i appen</button><button class="btn sec wide" data-a="selftest">Selvtest</button></div>${APP ? '<button class="btn sec wide" data-a="chk-upd" style="margin-top:8px">Se etter ny versjon</button>' : ''}</div>`;
+  h += `<h2>Om appen</h2><div class="card"><div class="rowx"><div><span class="sub">Versjon</span><h3>${VER}</h3></div><span class="sp sub">${dshort(VER_DATE)} ${VER_DATE.slice(0, 4)}</span></div><p class="sub">${APP ? 'Appen ser etter ny versjon når den åpnes med nett.' : 'Nye versjoner kommer på samme lenke og lastes når appen åpnes.'} Registreringene beholdes. Står det samme versjonsnummer på begge telefonene, bruker dere samme utgave.</p><div class="rowx"><button class="btn sec wide" data-a="nytt">Nytt i appen</button><button class="btn sec wide" data-a="selftest">Selvtest</button></div>${APP ? '<div class="rowx" style="margin-top:8px"><button class="btn sec wide" data-a="chk-upd">Se etter ny versjon</button><button class="btn sec wide" data-a="logg">Feillogg</button></div>' : ''}</div>`;
   const lag = S.mode === 'cloud'
     ? 'Aktivitet, kveldssjekk og premier lagres i appens database. Den som åpner appen uten redigeringstilgang, ser ikke disse dataene. ' + (S.pid ? 'Vekten ligger i et privat område som bare du kan lese.' : 'Vekten din lagres bare på denne telefonen.') + ' Det du henter fra den andre med kode, lagres samme sted.'
     : APP && inApp() ? 'Alt ligger i appen på denne telefonen' + (S.keep === true ? ', og telefonen har bekreftet at lagringen er varig' : '') + '. Fjerner du appen fra Hjem-skjermen, kan registreringene bli slettet. Send derfor koden din til den andre jevnlig. Da kan registreringene hentes tilbake med en gjenopprettingskode. Ta også en sikkerhetskopi av og til.'
@@ -1729,7 +1908,7 @@ const SHEETS = {
   pick(s, m) {
     let h = shd('Registrer aktivitet', esc(dayLabel(logDate(m), m)) + '. Bytt dag med pilene på I dag.');
     h += `<div class="grid2"><button class="pick" data-a="steps" data-d="${logDate(m)}"><span>👣</span>Skritt</button>` + topActs(m).slice(0, 3).map(a => `<button class="pick" data-a="log" data-id="${esc(a.id)}"><span>${esc(a.e)}</span>${esc(a.n)}</button>`).join('') + '</div>';
-    for (const k of CATS) {
+    for (const k of ACT_CATS) {
       const arr = Object.values(m.acts).filter(a => a.cat === k && shown(a) && a.unit !== 'skritt'); if (!arr.length) continue;
       h += `<h2><i class="sw" style="background:var(--${CAT[k].c})"></i>${esc(CAT[k].n)}</h2><div class="grid2">` + arr.map(a => `<button class="pick" data-a="log" data-id="${esc(a.id)}"><span>${esc(a.e)}</span>${esc(a.n)}</button>`).join('') + '</div>';
     }
@@ -1769,7 +1948,7 @@ const SHEETS = {
     return shd('Ny aktivitet', isOwner() ? (syncCfg() ? 'Aktiviteten deles automatisk, og blir tilgjengelig for den andre.' : 'Aktiviteten følger med koden du sender, og blir tilgjengelig for den andre.') : 'Aktiviteten gjelder deg. Den andre ser navnet på øktene dine.') +
       `<label for="f-n">Navn</label><input class="inp" id="f-n" maxlength="40" autocomplete="off" value="${esc(s.n || '')}">` +
       `<label for="f-e">Symbol, valgfritt</label><input class="inp" id="f-e" maxlength="4" autocomplete="off" value="${esc(s.e || '')}" placeholder="For eksempel ⚽">` +
-      '<label>Kategori</label><div class="quick">' + CATS.map(k => `<button data-a="ncat" data-v="${k}" aria-pressed="${s.cat === k}">${esc(CAT[k].n)}</button>`).join('') + '</div>' +
+      '<label>Kategori</label><div class="quick">' + ACT_CATS.map(k => `<button data-a="ncat" data-v="${k}" aria-pressed="${s.cat === k}">${esc(CAT[k].n)}</button>`).join('') + '</div>' +
       '<label>Måles i</label>' + segBtns('nunit', [['min', 'Minutter'], ['reps', 'Repetisjoner']], s.unit) +
       '<label>Hvor hardt er det?</label>' + hard.map(o => `<button class="opt" data-a="nhard" data-v="${o[0]}" aria-pressed="${s.h === o[0]}">${o[1]}</button>`).join('') +
       (s.unit === 'min' ? `<label class="chk"><input type="checkbox" id="f-s"${s.s ? ' checked' : ''}> Gir skritt på skrittelleren, som gange eller løp</label>` : '') +
@@ -1780,10 +1959,11 @@ const SHEETS = {
     if (s.step < 0) return shd('Kveldssjekk', esc(s.date === m.td ? 'I dag, ' + dlong(s.date) : dlong(s.date))) +
       `<div class="card" style="margin-top:0"><span class="sub">Aktivitet</span><div class="rowx"><div class="big mid">${nf(c.ap)}</div><span class="sub">av ${nf(c.need)} poeng${c.steps ? '<br>' + nf(c.steps) + ' skritt' : ''}</span></div></div>` +
       `<label for="f-v">${c.steps ? 'Skritt, endre ved behov' : 'Skritt denne dagen'}</label><input class="inp" id="f-v" inputmode="numeric" autocomplete="off" value="${c.steps || ''}" placeholder="Fra telefon eller klokke">` +
-      '<p class="sub">Mangler en økt? Lukk og registrer den først, så blir aktivitetsdelen riktig.</p><button class="btn wide" data-a="chk-start" style="margin-top:8px">Videre</button>';
+      `<p class="sub">Ro og hvile i dag: ${nf(c.roMin || 0)} min, som gir ${roPts(c.roMin || 0)} av ${RO_MAX} poeng i vanedelen. Minst ${RO_FULL} minutter lesing eller annen ro gir fullt.</p>` +
+      '<p class="sub">Mangler en økt eller lesing? Lukk og registrer den først, så blir dagsscoren riktig.</p><button class="btn wide" data-a="chk-start" style="margin-top:8px">Videre</button>';
     if (s.step >= N) {
-      const gaps = CHECK.filter(q => q.g !== 'info').map(q => { const mx = Math.max(...q.o.map(o => o[1])), got = (q.o[s.ans[q.id]] || [0, 0])[1]; return [mx - got, q.id]; }).sort((a, b) => b[0] - a[0]);
-      const TIP = { fg: 'mer frukt, bær og grønnsaker', korn: 'fullkorn i flere måltider', midd: 'fisk eller belgfrukter til middag', sott: 'mindre søtt og snacks', mengde: 'jevne måltider og passe porsjoner', drikke: 'vann som tørstedrikk', alk: 'en alkoholfri dag', sovn: 'sju til ni timer søvn', sit: 'flere pauser fra stillesittingen' };
+      const gaps = CHECK.filter(q => q.g !== 'info').map(q => { const mx = Math.max(...q.o.map(o => o[1])), got = (q.o[s.ans[q.id]] || [0, 0])[1]; return [mx - got, q.id]; }).concat([[RO_MAX - roPts(c.roMin || 0), 'ro']]).sort((a, b) => b[0] - a[0]);
+      const TIP = { fg: 'mer frukt, bær og grønnsaker', korn: 'fullkorn i flere måltider', midd: 'fisk eller belgfrukter til middag', sott: 'mindre søtt og snacks', mengde: 'jevne måltider og passe porsjoner', drikke: 'vann som tørstedrikk', alk: 'en alkoholfri dag', sovn: 'sju til ni timer søvn', sit: 'flere pauser fra stillesittingen', ro: 'minst 20 minutter lesing eller annen ro' };
       const actGap = 50 - c.act50, g0 = gaps[0] && gaps[0][0] > 0 ? gaps[0] : null;
       const tip = !c.hit ? 'å dekke dagsbehovet for aktivitet' : g0 && g0[0] >= actGap ? TIP[g0[1]] : actGap > 0 ? 'mer aktivitet enn dagsbehovet, opp mot toppnivået' : '';
       return shd('Dagsscore') + `<div class="card" style="margin-top:0"><div class="rowx"><div class="big">${c.score}</div><div>${bandPill(c.score)}<br><span class="sub">${bandSub(c.score)} · normalscore ${NORMAL}</span></div></div>${c.chk ? scoreMeters(c) : ''}</div>` + (tip ? `<p>Størst gevinst i morgen: ${tip}.</p>` : '<p>Full pott i dag.</p>') + '<button class="btn wide" data-a="close" style="margin-top:8px">Ferdig</button>' +
@@ -1799,7 +1979,7 @@ const SHEETS = {
   },
   goal() {
     const g = +(S.priv.me || {}).goal || 0;
-    return shd('Målvekt', 'Valgfritt. Målet vises som en stiplet linje i vektkurven.') + `<label for="f-kg">Målvekt i kg</label><input class="inp" id="f-kg" inputmode="decimal" autocomplete="off" value="${g ? nf(g, 1) : ''}"><button class="btn wide" data-a="save-goal" style="margin-top:14px">Lagre</button>`;
+    return shd('Målvekt', 'Valgfritt. Målet vises som en stiplet linje i vektkurven, med fremdrift og et anslag for når du når det.') + `<label for="f-kg">Målvekt i kg</label><input class="inp" id="f-kg" inputmode="decimal" autocomplete="off" value="${g ? nf(g, 1) : ''}"><button class="btn wide" data-a="save-goal" style="margin-top:14px">Lagre</button>`;
   },
   reward(s, m) {
     const ex = s.id ? S.rewards[s.id] : null, q = ex ? rewardProg(m, ex) : null, got = ex && inSeason(ex.got, m);
@@ -1853,6 +2033,29 @@ const SHEETS = {
     const bli = `<h2>Jeg har fått koblingskode</h2><p class="sub">Kopier hele meldingen du har fått${canPaste() ? ', og trykk Lim inn og koble til.' : '. Lim den inn i feltet og trykk Koble til.'} Bruk bare koblingskode fra den du deler med.</p>${canPaste() ? `<button class="btn${lagFirst ? ' sec' : ''} wide" data-a="synk-lim" style="margin-bottom:8px">Lim inn og koble til</button>` : ''}<textarea class="inp ta" id="f-pair" placeholder="Lim inn her" aria-label="Koblingskode">${esc(s.pair || '')}</textarea><button class="btn${canPaste() || lagFirst ? ' sec' : ''} wide" data-a="synk-bli" style="margin-top:8px">Koble til</button>`;
     return shd('Automatisk deling', 'Da ser dere hverandres registreringer uten å sende koder. Alt krypteres på telefonen før det sendes, og bare telefoner med koblingskoden kan lese det.') + (lagFirst ? lag + bli : bli + lag);
   },
+  helse() {
+    const c = syncCfg(); if (!c) return shd('Skritt fra Helse') + '<p class="sub">Slå på automatisk deling først.</p>';
+    return shd('Skritt fra Helse', 'Snarveien lages én gang på hver telefon, i appen Snarveier. Navnene på handlingene kan avvike litt. Søk i så fall på ordet i parentes.') +
+      `<label for="f-hp">Adresse til snarveien</label><textarea class="inp ta" id="f-hp" readonly aria-label="Adresse til snarveien" style="min-height:84px;font-size:13px">${esc(helsePrefix(c))}</textarea><button class="btn wide" data-a="helse-kopier" style="margin-top:8px">Kopier adressen</button>` +
+      '<p class="sub">Adressen gir tilgang til rommet i databasen. Hold den for deg selv, som koblingskoden.</p>' +
+      '<h2>Lag snarveien</h2><ol class="steps">' +
+      '<li>Åpne <b>Snarveier</b>, trykk <b>+</b> og gi snarveien navnet «Toppform skritt».</li>' +
+      '<li>Legg til <b>Finn helseprøver</b> (Find Health Samples). Velg type <b>Skritt</b>, legg til filteret <b>Startdato er i dag</b>, og sett <b>Grupper etter</b> til <b>Dag</b>. Da får du dagstotalen. Sammenlign med Helse-appen første dag, så du ser at skritt fra klokke og telefon ikke telles dobbelt.</li>' +
+      '<li>Legg til <b>Formater dato</b> (Format Date) med <b>Gjeldende dato</b>, datoformat <b>Egendefinert</b> og formatet <b>yyyy-MM-dd</b>.</li>' +
+      '<li>Legg til <b>Tekst</b> (Text). Lim inn adressen, sett inn variabelen <b>Formatert dato</b> rett etter, og skriv <b>.json</b> til slutt, uten mellomrom.</li>' +
+      '<li>Legg til <b>Hent innhold i URL</b> (Get Contents of URL) med <b>Tekst</b> som adresse. Trykk <b>Vis mer</b>, velg metoden <b>PUT</b> og forespørselsteksten <b>JSON</b>. Legg til et felt med nøkkelen <b>s</b> og variabelen <b>Helseprøver</b> som verdi.</li>' +
+      '<li>Kjør snarveien én gang med ▶. Tillat tilgang til skritt i Helse og til nettadressen. Kontroller at kortet under Meg viser «Sist mottatt».</li></ol>' +
+      '<h2>Kjør den automatisk</h2><ol class="steps"><li>Gå til <b>Automatisering</b> i Snarveier og trykk <b>+</b>.</li><li>Velg <b>Klokkeslett</b> (Time of Day), sett for eksempel 12.00, velg <b>Daglig</b> og <b>Kjør umiddelbart</b>.</li><li>Velg snarveien «Toppform skritt».</li><li>Gjenta for 18.00, 22.00 og 23.55, så dagens siste skritt kommer med.</li></ol>' +
+      '<h2>På klokken (valgfritt)</h2><ol class="steps"><li>Lag en ny snarvei, «Skrittpoeng», med samme <b>Finn helseprøver</b> som over.</li><li>Legg til <b>Beregn</b> (Calculate): Helseprøver delt på 100, og deretter <b>Rund av tall</b> (Round Number).</li><li>Legg til <b>Vis resultat</b> (Show Result) med teksten «[Helseprøver] skritt = [Avrundet tall] av 100 poeng».</li><li>Trykk på snarveiens navn øverst, velg <b>Detaljer</b> og slå på <b>Vis på Apple Watch</b>.</li></ol><p class="sub">Snarveien viser bare skrittpoengene, ikke hele dagsscoren. Den er ikke prøvd på klokke. Virker den ikke der, kan du kjøre den på telefonen.</p>' +
+      '<p class="sub">Toppform henter tallet neste gang appen åpnes. Reglene i databasen må være fra versjon 0.7 eller nyere. De ligger bak knappen Kopier reglene under oppsett av automatisk deling, og i brukerveiledningen.</p>' +
+      `<button class="btn sec wide" data-a="synk-regler">Kopier reglene</button>`;
+  },
+  logg() {
+    const a = loggList(), feil = a.filter(x => x.k === 'feil' || x.k === 'nød' || x.k === 'avbrutt').length;
+    return shd('Feillogg', 'Appen noterer hver oppstart og feil på denne telefonen. Loggen inneholder ingen registreringer. Får du hvit side eller en feil, kopier loggen og lim den inn i chatten med Claude.') +
+      `<p class="sub">${a.length ? a.length + ' oppføringer, ' + (feil ? feil + ' med feil eller avbrutt oppstart.' : 'ingen feil.') : 'Loggen er tom.'}</p><textarea class="inp ta" id="f-logg" readonly aria-label="Feillogg" style="min-height:220px;font-size:13px">${esc(loggText())}</textarea>` +
+      `<div class="rowx" style="margin-top:8px"><button class="btn wide" data-a="logg-kopier">Kopier loggen</button><button class="btn sec" data-a="logg-tom">${U.arm === 'logg' ? 'Bekreft' : 'Tøm'}</button></div>`;
+  },
   synkkode(s) {
     const c = syncCfg(); if (!c) return shd('Koblingskode') + '<p class="sub">Automatisk deling er ikke på.</p>';
     return shd('Koblingskode', 'Send denne én gang til den du deler med. Koden inneholder nøkkelen til de krypterte registreringene, så send den bare dit.') +
@@ -1899,6 +2102,8 @@ function prev() {
   let p;
   if (s.t === 'steps') { const c = m.me.days[s.date]; p = Math.max(0, v - (c ? c.ded : 0)) / 100; }
   else p = actPoints(m.acts[s.id], v, s.i);
+  const a = s.t !== 'steps' && m.acts[s.id];
+  if (a && a.cat === 'ro') { const c = m.me.days[s.date], before = c ? c.roMin : 0, tot = before - (s.v0 || 0) + v; el.textContent = nf(roPts(tot)); ex.textContent = 'av ' + RO_MAX + ' poeng for ro i vanedelen · ' + nf(tot) + ' min ro denne dagen'; return; }
   el.textContent = nf(p);
   ex.textContent = 'poeng · ' + nf(p / need * 100) + ' % av dagsbehovet';
 }
@@ -1966,7 +2171,7 @@ const ACT = {
   tbl: () => { U.tbl = !U.tbl; draw(); },
   pick: () => openSheet({ t: 'pick' }),
   log: d => { const m = model(), a = m.acts[d.id]; if (!a) return; if (a.unit === 'skritt') return openSheet({ t: 'steps', date: logDate(m) }); const last = lsGet('toppform.sist') || {}, l = last[a.id] || {}; openSheet({ t: 'log', id: a.id, v: l.v || a.def || 30, i: l.i != null ? Math.min(l.i, (a.met || [0]).length - 1) : typLevel(a), date: logDate(m) }); },
-  edit: d => { const m = model(), c = m.me.days[d.d], x = c && c.list.find(q => q.id === d.id); if (!x || !m.acts[x.a]) return; openSheet({ t: 'log', id: x.a, v: x.v, i: x.i || 0, date: d.d, key: x.id }); },
+  edit: d => { const m = model(), c = m.me.days[d.d], x = c && c.list.find(q => q.id === d.id); if (!x || !m.acts[x.a]) return; openSheet({ t: 'log', id: x.a, v: x.v, v0: x.v, i: x.i || 0, date: d.d, key: x.id }); },
   steps: d => openSheet({ t: 'steps', date: d.d || logDate(model()) }),
   act: d => openSheet({ t: 'act', id: d.id, who: S.uid }),
   actwho: d => set('who', d.v),
@@ -2018,7 +2223,7 @@ const ACT = {
   },
   'del-weight': d => { Store.patch('priv', 'w' + d.d.slice(0, 4), { kg: { [d.d.slice(5)]: 0 } }); if ((S.priv.me || {}).share) shareWeight(true); paintSheet(); },
   goal: () => openSheet({ t: 'goal' }),
-  'save-goal': () => { const kg = num($('#f-kg').value); if (kg && !(kg >= 30 && kg <= 300)) return toast('Skriv inn målvekten i kg.'); closeSheet(); Store.patch('priv', 'me', { goal: kg ? r1(kg) : 0 }); },
+  'save-goal': () => { const kg = num($('#f-kg').value); if (kg && !(kg >= 30 && kg <= 300)) return toast('Skriv inn målvekten i kg.'); closeSheet(); const g0 = +(S.priv.me || {}).goal || 0, ny = kg ? r1(kg) : 0; Store.patch('priv', 'me', ny !== g0 ? { goal: ny, gd: ny ? today() : '' } : { goal: ny }); },
   'share-w': (d, el) => { Store.patch('priv', 'me', { share: el.checked ? 1 : 0 }); shareWeight(el.checked); toast(el.checked ? 'Vektkurven din deles nå.' : 'Vektkurven din er privat igjen.'); },
   reward: d => { const ex = d.id ? S.rewards[d.id] : null; openSheet(ex ? { t: 'reward', id: d.id, title: ex.t, k: ex.k || 'st', n: ex.n, sc: ex.sc || 'felles' } : { t: 'reward', title: '', k: 'st', n: 50, sc: model().others.length ? 'felles' : 'meg' }); },
   rtitle: d => { $('#f-t').value = d.v; }, rn: d => { $('#f-rn').value = d.v; },
@@ -2073,7 +2278,12 @@ const ACT = {
   adm: () => openSheet({ t: 'adm' }),
   'adm-ok': () => { const v = $('#f-adm').value; if (!unlockAdm(v)) { if (U.sheet) U.sheet.v = v; return toast('Koden stemmer ikke. Sjekk tegnene og prøv igjen.'); } closeSheet(); toast('Telefonen er låst opp som administrator.'); },
   'adm-off': () => { if (U.arm !== 'adm') { U.arm = 'adm'; return draw(); } U.arm = null; lockAdm(); toast('Administrator er låst på denne telefonen.'); },
-  reload: () => { try { location.reload(); } catch (e) {} },
+  reload: () => { try { if (APP) location.replace(location.pathname + '?oppdater=' + Date.now() + location.hash); else location.reload(); } catch (e) {} }, // appen: siden hentes fra nettet først
+  logg: () => openSheet({ t: 'logg' }),
+  helse: () => openSheet({ t: 'helse' }),
+  'helse-kopier': async () => { const c = syncCfg(); if (!c) return; let ok = false; try { await navigator.clipboard.writeText(helsePrefix(c)); ok = true; } catch (e) { const t = $('#f-hp'); if (t) { try { t.focus(); t.setSelectionRange(0, t.value.length); ok = !!(document.execCommand && document.execCommand('copy')); } catch (e2) {} } } toast(ok ? 'Adressen er kopiert. Lim den inn i Tekst-handlingen i snarveien.' : 'Åpne Slik lager du snarveien og kopier adressen der.'); },
+  'logg-kopier': async () => { let ok = false; try { await navigator.clipboard.writeText(loggText()); ok = true; } catch (e) { const t = $('#f-logg'); try { t.focus(); t.setSelectionRange(0, t.value.length); ok = !!(document.execCommand && document.execCommand('copy')); } catch (e2) {} } toast(ok ? 'Loggen er kopiert. Lim den inn i chatten med Claude.' : 'Marker teksten i feltet og kopier den selv.'); },
+  'logg-tom': () => { if (U.arm !== 'logg') { U.arm = 'logg'; return draw(); } U.arm = null; lsSet('toppform.logg', []); toast('Loggen er tømt.'); draw(); },
   'chk-upd': () => checkUpdate(true),
   'send-code': async () => {
     const s = U.sheet; if (!s || !s.code) return;
@@ -2099,7 +2309,7 @@ const ACT = {
     for (const c of ['acts', 'rewards', 'wishes']) for (const id in (isObj(o[c]) ? o[c] : {})) { const x = o[c][id], cd = !S[c][id] && okId(id) ? cleanDoc(c, x) : null; if (!cd) continue; if (x.ext) cd.ext = 1; if (x.hid) cd.hid = 1; if (!x.ext && !x.hid && (!cd.by || cd.by === 'lokal' || cd.by === fra)) cd.by = S.uid; Store.patch(c, id, cd); }
     for (const id in (isObj(o.priv) ? o.priv : {})) {
       const x = o.priv[id]; if (!isObj(x)) continue;
-      if (id === 'me') Store.patch('priv', 'me', { goal: +x.goal >= 30 && +x.goal <= 300 ? r1(+x.goal) : 0, share: x.share ? 1 : 0 });
+      if (id === 'me') Store.patch('priv', 'me', { goal: +x.goal >= 30 && +x.goal <= 300 ? r1(+x.goal) : 0, gd: /^\d{4}-\d\d-\d\d$/.test(x.gd || '') ? x.gd : '', share: x.share ? 1 : 0 });
       else if (/^w\d{4}$/.test(id) && isObj(x.kg)) { const kg = {}; for (const md in x.kg) if (/^\d\d-\d\d$/.test(md) && +x.kg[md] >= 0 && +x.kg[md] <= 400) kg[md] = r1(+x.kg[md]); Store.patch('priv', id, { kg }); }
     }
     if (S.mode === 'local' && okId(o.sid)) lsSet(LS + '.sid', o.sid);
@@ -2176,6 +2386,6 @@ const hot = window.claude && window.claude.hot;
 try { if (hot && hot.snapshot) hot.snapshot(() => ({ view: U.view, date: U.date, wk: U.wk, who: U.who })); } catch (e) {}
 try { if (hot && hot.ready) { hot.ready(start); setTimeout(() => start({}), 1500); } else start((hot && hot.data) || {}); } catch (e) { start({}); }
 </script>
-<script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){})})}</script>
+<script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){(function(){var g=0,reg=function(){if(g)return;g=1;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){})};window.addEventListener('load',reg);setTimeout(reg,4000)})()}</script>
 </body>
 </html>
